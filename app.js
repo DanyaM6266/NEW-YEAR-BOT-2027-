@@ -18,58 +18,75 @@ function calcEnd() {
 let end = calcEnd();
 
 function tick() {
-  document.getElementById("bm").innerText = N[cur];
-  const el = document.getElementById("lt");
-  if (end <= 0) { el.className = "t-val inf"; el.innerText = "♾️ Бесконечно"; return; }
+  const bm = document.getElementById("barModeName") || document.getElementById("bm");
+  const el = document.getElementById("liveTimer") || document.getElementById("lt");
+  if (bm) bm.innerText = N[cur];
+  if (!el) return;
+  if (end <= 0) { el.className = "timer-val inf"; el.innerText = "♾️ Бесконечно"; return; }
   const d = Math.max(0, Math.floor((end - Date.now()) / 1000));
-  el.className = "t-val";
+  el.className = "timer-val";
   el.innerText = d === 0 ? "00:00" : String(Math.floor(d / 60)).padStart(2, "0") + ":" + String(d % 60).padStart(2, "0");
 }
 setInterval(tick, 1000);
 
 function upd() {
-  document.getElementById("sc").innerText = clk;
-  document.getElementById("cl").innerText = 5 - (clk % 5);
-  document.getElementById("bm-val").innerText = pm;
-  document.getElementById("sb").innerText = pm > 0 ? "🎁 Применить и +" + pm + " мин." : "🎁 Включить настроение";
+  const sc = document.getElementById("snowScore") || document.getElementById("sc");
+  const cl = document.getElementById("clicksLeft") || document.getElementById("cl");
+  const bv = document.getElementById("bonusMins") || document.getElementById("bm-val");
+  const sb = document.getElementById("mainBtn") || document.getElementById("sb");
+  if (sc) sc.innerText = clk;
+  if (cl) cl.innerText = 5 - (clk % 5);
+  if (bv) bv.innerText = pm;
+  if (sb) sb.innerText = pm > 0 ? "🎁 Применить и +" + pm + " мин." : "🎁 Включить настроение";
   tick();
 }
 
-function tab(t) {
-  document.getElementById("vm").style.display = t === "m" ? "block" : "none";
-  document.getElementById("vg").style.display = t === "g" ? "block" : "none";
-  document.getElementById("b-m").classList.toggle("active", t === "m");
-  document.getElementById("b-g").classList.toggle("active", t === "g");
+function switchTab(t) {
+  const isM = (t === "mood" || t === "m");
+  const vm = document.getElementById("view-mood") || document.getElementById("vm");
+  const vg = document.getElementById("view-game") || document.getElementById("vg");
+  const bm = document.getElementById("btn-mood") || document.getElementById("b-m");
+  const bg = document.getElementById("btn-game") || document.getElementById("b-g");
+  if (vm) vm.style.display = isM ? "block" : "none";
+  if (vg) vg.style.display = isM ? "none" : "block";
+  if (bm) bm.classList.toggle("active", isM);
+  if (bg) bg.classList.toggle("active", !isM);
 }
+window.tab = switchTab;
 
 function pick(m) {
   cur = m; exp = 0; end = calcEnd(); localStorage.setItem("ny_m", m);
-  document.querySelectorAll(".card").forEach(c => c.classList.remove("active"));
-  document.getElementById("o-" + m).classList.add("active");
+  document.querySelectorAll(".mode-card, .card").forEach(c => c.classList.remove("active"));
+  const el = document.getElementById("opt-" + m) || document.getElementById("o-" + m);
+  if (el) el.classList.add("active");
   upd();
 }
 pick(cur);
 
-function hit() {
-  const g = document.getElementById("gb");
+function shakeSnowGlobe() {
+  const g = document.getElementById("globeBox") || document.getElementById("gb");
+  if (!g) return;
   g.classList.remove("shake"); void g.offsetWidth; g.classList.add("shake");
   clk++;
   if (clk % 5 === 0) {
     pm++; end = (end > Date.now() ? end : Date.now()) + 60000;
-    const d = document.createElement("div"); d.className = "pop"; d.innerText = "+1 мин! ⏳";
+    const d = document.createElement("div"); d.className = "plus-pop"; d.innerText = "+1 мин! ⏳";
     g.appendChild(d); setTimeout(() => d.remove(), 900);
   }
   localStorage.setItem("ny_c", clk); localStorage.setItem("ny_pm", pm); upd();
-  const sp = document.getElementById("sp");
+  const sp = document.getElementById("sphere") || document.getElementById("sp");
+  if (!sp) return;
   for (let i = 0; i < 18; i++) {
     const f = document.createElement("div"); f.className = "flake";
     f.style.cssText = "width:5px;height:5px;left:" + (20 + Math.random() * 175) + "px;top:" + (20 + Math.random() * 130) + "px";
     sp.appendChild(f); setTimeout(() => f.remove(), 1200);
   }
 }
+window.hit = shakeSnowGlobe;
 
-function send() {
+function apply() {
   const m = pm; pm = 0; localStorage.setItem("ny_pm", "0"); upd();
   if (tg) tg.sendData(JSON.stringify({ mode: cur, bonus_mins: m }));
-  }
-      
+}
+window.send = apply;
+    
