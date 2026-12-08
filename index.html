@@ -4,337 +4,124 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Новогоднее настроение</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://telegram.org"></script>
   <style>
-    body {
-      margin: 0;
-      padding: 14px 16px 86px 16px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(180deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
-      color: #ffffff;
-      min-height: 100vh;
-      box-sizing: border-box;
-      overflow-x: hidden;
-    }
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.1);
-      padding: 6px;
-      border-radius: 14px;
-      margin-bottom: 12px;
-    }
-    .tab-btn {
-      border: none;
-      border-radius: 10px;
-      padding: 11px 8px;
-      font-size: 14px;
-      font-weight: 800;
-      background: transparent;
-      color: #cbd5e1;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: #2ecc71;
-      color: #ffffff;
-    }
-    .live-timer-bar {
-      background: rgba(0, 0, 0, 0.32);
-      border: 1px solid rgba(255, 211, 42, 0.35);
-      border-radius: 14px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 14px;
-    }
-    .timer-val {
-      font-weight: 800;
-      font-size: 16px;
-      color: #ffd32a;
-      font-variant-numeric: tabular-nums;
-    }
-    .timer-val.inf { color: #2ecc71; }
-    .hero {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 18px;
-      padding: 14px;
-      text-align: center;
-      margin-bottom: 12px;
-    }
-    .hero h2 { margin: 0 0 4px 0; font-size: 19px; }
-    .countdown {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 4px 12px;
-      border-radius: 12px;
-      background: rgba(46, 204, 113, 0.22);
-      color: #7bed9f;
-      font-weight: 700;
-      font-size: 12px;
-    }
-    .mode-card {
-      background: rgba(255, 255, 255, 0.09);
-      border: 2px solid transparent;
-      border-radius: 16px;
-      padding: 14px 15px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-    }
-    .mode-card.active {
-      border-color: #2ecc71;
-      background: rgba(46, 204, 113, 0.2);
-    }
-    .m-name { font-size: 17px; font-weight: 800; }
-    .m-desc { font-size: 12px; color: #d2dae2; margin-top: 3px; }
-    .m-level { font-size: 12px; font-weight: 700; color: #ffd32a; margin-top: 4px; }
-    .m-check { font-size: 22px; opacity: 0.2; }
-    .mode-card.active .m-check { opacity: 1; }
-    .game-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding-top: 2px;
-    }
-    .bonus-card {
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 16px;
-      padding: 11px 16px;
-      text-align: center;
-      margin-bottom: 14px;
-      width: 100%;
-      box-sizing: border-box;
-    }
-    .bonus-mins {
-      font-size: 18px;
-      font-weight: 800;
-      color: #ffd32a;
-    }
-    .bonus-sub {
-      font-size: 12px;
-      color: #d2dae2;
-      margin-top: 3px;
-    }
-    .globe-box {
-      position: relative;
-      width: 230px;
-      height: 270px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      cursor: pointer;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .globe-box.shake {
-      animation: shakeGlobe 0.4s ease-in-out;
-    }
-    @keyframes shakeGlobe {
-      0%, 100% { transform: rotate(0deg); }
-      25% { transform: rotate(-9deg) translateX(-5px); }
-      50% { transform: rotate(9deg) translateX(5px); }
-      75% { transform: rotate(-5deg); }
-    }
-    .glass-sphere {
-      position: relative;
-      width: 215px;
-      height: 215px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 32% 25%, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.12) 45%, rgba(160,210,235,0.18) 85%, rgba(255,255,255,0.35) 100%);
-      box-shadow: inset 0 -18px 25px rgba(255,255,255,0.28), inset 10px 12px 24px rgba(255,255,255,0.45), 0 12px 28px rgba(0,0,0,0.45);
-      border: 2px solid rgba(255,255,255,0.4);
-      overflow: hidden;
-      z-index: 2;
-    }
-    .glass-glare {
-      position: absolute;
-      top: 18px;
-      left: 34px;
-      width: 58px;
-      height: 30px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.55);
-      transform: rotate(-28deg);
-      pointer-events: none;
-    }
-    .snow-ground {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 44px;
-      background: radial-gradient(ellipse at top, #ffffff 0%, #dceefb 100%);
-      border-radius: 50% 50% 0 0 / 18px 18px 0 0;
-    }
-    .tree-scene {
-      position: absolute;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .tree-icon {
-      font-size: 98px;
-      line-height: 1;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.35));
-    }
-    .gifts-row {
-      display: flex;
-      gap: 6px;
-      margin-top: -16px;
-      font-size: 32px;
-      z-index: 2;
-    }
-    .flake {
-      position: absolute;
-      background: #ffffff;
-      border-radius: 50%;
-      opacity: 0.9;
-      pointer-events: none;
-    }
-    .plus-pop {
-      position: absolute;
-      top: 18px;
-      right: 18px;
-      background: #2ecc71;
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 14px;
-      padding: 4px 10px;
-      border-radius: 12px;
-      animation: popUp 0.9s ease-out forwards;
-      z-index: 5;
-      pointer-events: none;
-    }
-    @keyframes popUp {
-      0% { opacity: 1; transform: translateY(0) scale(0.9); }
-      100% { opacity: 0; transform: translateY(-28px) scale(1.1); }
-    }
-    .red-base {
-      position: relative;
-      width: 176px;
-      height: 66px;
-      margin-top: -24px;
-      background: linear-gradient(90deg, #8b0000 0%, #d31919 35%, #e62222 50%, #c01414 75%, #7a0000 100%);
-      border-radius: 14px 14px 28px 28px / 10px 10px 22px 22px;
-      box-shadow: 0 12px 22px rgba(0,0,0,0.55), inset 0 3px 6px rgba(255,255,255,0.28);
-      z-index: 3;
-    }
-    .red-base::before {
-      content: "";
-      position: absolute;
-      top: -6px;
-      left: 6px;
-      right: 6px;
-      height: 12px;
-      border-radius: 50%;
-      background: #a50e0e;
-    }
-    .game-hint {
-      margin-top: 12px;
-      font-size: 12px;
-      color: #d2dae2;
-      text-align: center;
-    }
-    .save-btn {
-      position: fixed;
-      bottom: 14px;
-      left: 16px;
-      right: 16px;
-      padding: 15px;
-      border: none;
-      border-radius: 14px;
-      background: linear-gradient(90deg, #2ecc71, #27ae60);
-      color: #ffffff;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-    }
+    body{margin:0;padding:14px 16px 86px;font-family:-apple-system,sans-serif;background:linear-gradient(180deg,#0f2027,#203a43,#2c5364);color:#fff;min-height:100vh;box-sizing:border-box}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:rgba(255,255,255,.1);padding:6px;border-radius:14px;margin-bottom:12px}
+    .tab-btn{border:none;border-radius:10px;padding:11px 8px;font-size:14px;font-weight:800;background:transparent;color:#cbd5e1;cursor:pointer}
+    .tab-btn.active{background:#2ecc71;color:#fff}
+    .bar{background:rgba(0,0,0,.35);border:1px solid rgba(255,211,42,.35);border-radius:14px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+    .t-val{font-weight:800;font-size:16px;color:#ffd32a}
+    .t-val.inf{color:#2ecc71}
+    .hero{background:rgba(255,255,255,.1);border-radius:18px;padding:14px;text-align:center;margin-bottom:12px}
+    .hero h2{margin:0 0 4px;font-size:19px}
+    .cd{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:12px;background:rgba(46,204,113,.22);color:#7bed9f;font-weight:700;font-size:12px}
+    .card{background:rgba(255,255,255,.09);border:2px solid transparent;border-radius:16px;padding:14px 15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+    .card.active{border-color:#2ecc71;background:rgba(46,204,113,.2)}
+    .m-name{font-size:17px;font-weight:800}
+    .m-desc{font-size:12px;color:#d2dae2;margin-top:3px}
+    .m-lvl{font-size:12px;font-weight:700;color:#ffd32a;margin-top:4px}
+    .chk{font-size:22px;opacity:.2}
+    .card.active .chk{opacity:1}
+    .g-wrap{display:flex;flex-direction:column;align-items:center}
+    .b-card{background:rgba(255,255,255,.12);border-radius:16px;padding:11px 16px;text-align:center;margin-bottom:14px;width:100%;box-sizing:border-box}
+    .globe{position:relative;width:230px;height:270px;display:flex;flex-direction:column;align-items:center;cursor:pointer;user-select:none}
+    .globe.shake{animation:shk .4s ease}
+    @keyframes shk{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}75%{transform:rotate(-5deg)}}
+    .sphere{position:relative;width:215px;height:215px;border-radius:50%;background:radial-gradient(circle at 32% 25%,rgba(255,255,255,.45),rgba(160,210,235,.18) 85%,rgba(255,255,255,.35));box-shadow:inset 0 -18px 25px rgba(255,255,255,.28),0 12px 28px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.4);overflow:hidden;z-index:2}
+    .ground{position:absolute;bottom:0;left:0;right:0;height:44px;background:#fff;border-radius:50% 50% 0 0/18px 18px 0 0}
+    .scene{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+    .gifts{display:flex;gap:6px;margin-top:-16px;font-size:32px;z-index:2}
+    .flake{position:absolute;background:#fff;border-radius:50%;pointer-events:none}
+    .pop{position:absolute;top:16px;right:16px;background:#2ecc71;color:#fff;font-weight:800;font-size:14px;padding:4px 10px;border-radius:12px;z-index:5}
+    .base{width:176px;height:66px;margin-top:-24px;background:linear-gradient(90deg,#8b0000,#e62222 50%,#7a0000);border-radius:14px 14px 28px 28px/10px 10px 22px 22px;box-shadow:0 12px 22px rgba(0,0,0,.55);z-index:3}
+    .save{position:fixed;bottom:14px;left:16px;right:16px;padding:15px;border:none;border-radius:14px;background:linear-gradient(90deg,#2ecc71,#27ae60);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
   </style>
 </head>
 <body>
   <div class="tabs">
-    <button class="tab-btn active" id="btn-mood" onclick="switchTab('mood')">Настроение ✅</button>
-    <button class="tab-btn" id="btn-game" onclick="switchTab('game')">Мини-игра 🎮</button>
+    <button class="tab-btn active" id="b-m" onclick="tab('m')">Настроение ✅</button>
+    <button class="tab-btn" id="b-g" onclick="tab('g')">Мини-игра 🎮</button>
   </div>
-
-  <div class="live-timer-bar">
-    <span>⏳ Таймер (<b id="barModeName">Декабрист 🌨️</b>):</span>
-    <span class="timer-val inf" id="liveTimer">♾️ Бесконечно</span>
+  <div class="bar">
+    <span>⏳ Таймер (<b id="bm">Декабрист 🌨️</b>):</span>
+    <span class="t-val inf" id="lt">♾️ Бесконечно</span>
   </div>
-
-  <div id="view-mood">
+  <div id="vm">
     <div class="hero">
       <h2>🎅 Новогодний собеседник</h2>
-      <div style="font-size:13px; color:#d2dae2;">Выбери градус праздника, шуток и болтливости</div>
-      <div class="countdown" id="nyCountdown">⏳ Считаем дни до Нового года...</div>
+      <div style="font-size:13px;color:#d2dae2">Выбери градус праздника и юмора</div>
+      <div class="cd" id="cd">🎄 До Нового года: 23 дн.</div>
     </div>
-
-    <div class="mode-card" id="opt-decembrist" onclick="pick('decembrist')">
-      <div>
-        <div class="m-name">Декабрист 🌨️</div>
-        <div class="m-desc">Уютный зимний вайб • Срок: ♾️ Бесконечно</div>
-        <div class="m-level">💬 Болтливость: ★☆☆ | 😂 Юмор: ★☆☆</div>
-      </div>
-      <div class="m-check">✅</div>
+    <div class="card" id="o-decembrist" onclick="pick('decembrist')">
+      <div><div class="m-name">Декабрист 🌨️</div><div class="m-desc">Уютный вайб • ♾️ Бесконечно</div><div class="m-lvl">💬 ★☆☆ | 😂 ★☆☆</div></div><div class="chk">✅</div>
     </div>
-
-    <div class="mode-card" id="opt-tree" onclick="pick('tree')">
-      <div>
-        <div class="m-name">Ёлка 🎄</div>
-        <div class="m-desc">Праздничный вайб и шутки • База: 30 мин.</div>
-        <div class="m-level">💬 Болтливость: ★★☆ | 😂 Юмор: ★★☆</div>
-      </div>
-      <div class="m-check">✅</div>
+    <div class="card" id="o-tree" onclick="pick('tree')">
+      <div><div class="m-name">Ёлка 🎄</div><div class="m-desc">Праздничный вайб • База: 30 мин.</div><div class="m-lvl">💬 ★★☆ | 😂 ★★☆</div></div><div class="chk">✅</div>
     </div>
-
-    <div class="mode-card" id="opt-newyear" onclick="pick('newyear')">
-      <div>
-        <div class="m-name">Новый год 🎄❄️</div>
-        <div class="m-desc">Максимум тостов и юмора • База: 15 мин.</div>
-        <div class="m-level">💬 Болтливость: ★★★ | 😂 Юмор: ★★★</div>
-      </div>
-      <div class="m-check">✅</div>
+    <div class="card" id="o-newyear" onclick="pick('newyear')">
+      <div><div class="m-name">Новый год 🎄❄️</div><div class="m-desc">Максимум юмора • База: 15 мин.</div><div class="m-lvl">💬 ★★★ | 😂 ★★★</div></div><div class="chk">✅</div>
     </div>
   </div>
-
-  <div id="view-game" style="display:none;">
-    <div class="game-wrap">
-      <div class="bonus-card">
-        <div class="bonus-mins">⏳ Накоплено: +<span id="bonusMins">0</span> мин.</div>
-        <div class="bonus-sub">До следующей минуты: <span id="clicksLeft">5</span> кликов (всего: <span id="snowScore">0</span>)</div>
+  <div id="vg" style="display:none">
+    <div class="g-wrap">
+      <div class="b-card">
+        <div style="font-size:18px;font-weight:800;color:#ffd32a">⏳ Накоплено: +<span id="bm-val">0</span> мин.</div>
+        <div style="font-size:12px;color:#d2dae2;margin-top:3px">До +1 мин: <span id="cl">5</span> кликов (всего: <span id="sc">0</span>)</div>
       </div>
-
-      <div class="globe-box" id="globeBox" onclick="shakeSnowGlobe()">
-        <div class="glass-sphere" id="sphere">
-          <div class="glass-glare"></div>
-          <div class="tree-scene">
-            <div class="tree-icon">🎄</div>
-            <div class="gifts-row">
-              <span>🎁</span><span>🧸</span><span>🎁</span>
-            </div>
-          </div>
-          <div class="snow-ground"></div>
+      <div class="globe" id="gb" onclick="hit()">
+        <div class="sphere" id="sp">
+          <div class="scene"><div style="font-size:98px;line-height:1">🎄</div><div class="gifts"><span>🎁</span><span>🧸</span><span>🎁</span></div></div>
+          <div class="ground"></div>
         </div>
-        <div class="red-base"></div>
+        <div class="base"></div>
       </div>
-
-      <div class="game-hint">Каждые <b>5 кликов</b> по шару сразу добавляют <b>+1 минуту</b> к таймеру!<br>Нажми кнопку снизу, чтобы сохранить минуты в боте.</div>
+      <div style="margin-top:12px;font-size:12px;color:#d2dae2;text-align:center">5 кликов по шару = +1 минута к таймеру!</div>
     </div>
   </div>
-
-  <button class="save-btn" id="mainBtn" onclick="apply()">🎁 Включить настроение</button>
-
+  <button class="save" id="sb" onclick="send()">🎁 Включить настроение</button>
   <script>
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-                                                                               
+    const tg=window.Telegram&&window.Telegram.WebApp;if(tg){tg.ready();tg.expand();}
+    const N={decembrist:"Декабрист 🌨️",tree:"Ёлка 🎄",newyear:"Новый год 🎄❄️"},B={decembrist:0,tree:30,newyear:15};
+    const p=new URLSearchParams(location.search);
+    let cur=p.get("mode")||localStorage.getItem("ny_m")||"decembrist",exp=Number(p.get("exp")||0);
+    let clk=Number(localStorage.getItem("ny_c")||0),pm=Number(localStorage.getItem("ny_pm")||0);
+    const days=Math.max(1,Math.ceil((new Date(new Date().getFullYear()+1,0,1)-new Date())/864e5));
+    document.getElementById("cd").innerText="🎄 До Нового года: "+days+" дн.";
+    function calcEnd(){const n=Date.now();let e=exp>n?exp:(B[cur]>0?n+B[cur]*6e4:0);if(pm>0)e=(e>n?e:n)+pm*6e4;return e;}
+    let end=calcEnd();
+    function tick(){
+      document.getElementById("bm").innerText=N[cur];const el=document.getElementById("lt");
+      if(end<=0){el.className="t-val inf";el.innerText="♾️ Бесконечно";return;}
+      const d=Math.max(0,Math.floor((end-Date.now())/1e3));el.className="t-val";
+      el.innerText=d===0?"00:00":String(Math.floor(d/60)).padStart(2,"0")+":"+String(d%60).padStart(2,"0");
+    }
+    setInterval(tick,1e3);
+    function upd(){
+      document.getElementById("sc").innerText=clk;document.getElementById("cl").innerText=5-(clk%5);
+      document.getElementById("bm-val").innerText=pm;
+      document.getElementById("sb").innerText=pm>0?"🎁 Применить и +"+pm+" мин.":"🎁 Включить настроение";tick();
+    }
+    function tab(t){
+      document.getElementById("vm").style.display=t==="m"?"block":"none";
+      document.getElementById("vg").style.display=t==="g"?"block":"none";
+      document.getElementById("b-m").classList.toggle("active",t==="m");
+      document.getElementById("b-g").classList.toggle("active",t==="g");
+    }
+    function pick(m){
+      cur=m;exp=0;end=calcEnd();localStorage.setItem("ny_m",m);
+      document.querySelectorAll(".card").forEach(c=>c.classList.remove("active"));
+      document.getElementById("o-"+m).classList.add("active");upd();
+    }
+    pick(cur);
+    function hit(){
+      const g=document.getElementById("gb");g.classList.remove("shake");void g.offsetWidth;g.classList.add("shake");
+      clk++;if(clk%5===0){pm++;end=(end>Date.now()?end:Date.now())+6e4;const d=document.createElement("div");d.className="pop";d.innerText="+1 мин! ⏳";g.appendChild(d);setTimeout(()=>d.remove(),900);}
+      localStorage.setItem("ny_c",clk);localStorage.setItem("ny_pm",pm);upd();
+      const sp=document.getElementById("sp");
+      for(let i=0;i<18;i++){const f=document.createElement("div");f.className="flake";f.style.cssText="width:5px;height:5px;left:"+(20+Math.random()*175)+"px;top:"+(20+Math.random()*130)+"px";sp.appendChild(f);setTimeout(()=>f.remove(),1200);}
+    }
+    function send(){const m=pm;pm=0;localStorage.setItem("ny_pm","0");upd();if(tg)tg.sendData(JSON.stringify({mode:cur,bonus_mins:m}));}
+  </script>
+</body>
+</html>
