@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Новогоднее настроение</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 14px 16px 86px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      box-sizing: border-box;
+      overflow-x: hidden;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 8px;
+      font-size: 14px;
+      font-weight: 800;
+      background: transparent;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #2ecc71;
+      color: #ffffff;
+    }
+    .live-timer-bar {
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 211, 42, 0.35);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+    .timer-val {
+      font-weight: 800;
+      font-size: 16px;
+      color: #ffd32a;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-val.inf { color: #2ecc71; }
+    .hero {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 18px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .hero h2 { margin: 0 0 4px 0; font-size: 19px; }
+    .countdown {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 12px;
+      background: rgba(46, 204, 113, 0.22);
+      color: #7bed9f;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .mode-card {
+      background: rgba(255, 255, 255, 0.09);
+      border: 2px solid transparent;
+      border-radius: 16px;
+      padding: 14px 15px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .mode-card.active {
+      border-color: #2ecc71;
+      background: rgba(46, 204, 113, 0.2);
+    }
+    .m-name { font-size: 17px; font-weight: 800; }
+    .m-desc { font-size: 12px; color: #d2dae2; margin-top: 3px; }
+    .m-level { font-size: 12px; font-weight: 700; color: #ffd32a; margin-top: 4px; }
+    .m-check { font-size: 22px; opacity: 0.2; }
+    .mode-card.active .m-check { opacity: 1; }
+    .game-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 2px;
+    }
+    .bonus-card {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 11px 16px;
+      text-align: center;
+      margin-bottom: 14px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .bonus-mins {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffd32a;
+    }
+    .bonus-sub {
+      font-size: 12px;
+      color: #d2dae2;
+      margin-top: 3px;
+    }
+    .globe-box {
+      position: relative;
+      width: 230px;
+      height: 270px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .globe-box.shake {
+      animation: shakeGlobe 0.4s ease-in-out;
+    }
+    @keyframes shakeGlobe {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-9deg) translateX(-5px); }
+      50% { transform: rotate(9deg) translateX(5px); }
+      75% { transform: rotate(-5deg); }
+    }
+    .glass-sphere {
+      position: relative;
+      width: 215px;
+      height: 215px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 25%, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.12) 45%, rgba(160,210,235,0.18) 85%, rgba(255,255,255,0.35) 100%);
+      box-shadow: inset 0 -18px 25px rgba(255,255,255,0.28), inset 10px 12px 24px rgba(255,255,255,0.45), 0 12px 28px rgba(0,0,0,0.45);
+      border: 2px solid rgba(255,255,255,0.4);
+      overflow: hidden;
+      z-index: 2;
+    }
+    .glass-glare {
+      position: absolute;
+      top: 18px;
+      left: 34px;
+      width: 58px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.55);
+      transform: rotate(-28deg);
+      pointer-events: none;
+    }
+    .snow-ground {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      background: radial-gradient(ellipse at top, #ffffff 0%, #dceefb 100%);
+      border-radius: 50% 50% 0 0 / 18px 18px 0 0;
+    }
+    .tree-scene {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .tree-icon {
+      font-size: 98px;
+      line-height: 1;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.35));
+    }
+    .gifts-row {
+      display: flex;
+      gap: 6px;
+      margin-top: -16px;
+      font-size: 32px;
+      z-index: 2;
+    }
+    .flake {
+      position: absolute;
+      background: #ffffff;
+      border-radius: 50%;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+    .plus-pop {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: #2ecc71;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      animation: popUp 0.9s ease-out forwards;
+      z-index: 5;
+      pointer-events: none;
+    }
+    @keyframes popUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-28px) scale(1.1); }
+    }
+    .red-base {
+      position: relative;
+      width: 176px;
+      height: 66px;
+      margin-top: -24px;
+      background: linear-gradient(90deg, #8b0000 0%, #d31919 35%, #e62222 50%, #c01414 75%, #7a0000 100%);
+      border-radius: 14px 14px 28px 28px / 10px 10px 22px 22px;
+      box-shadow: 0 12px 22px rgba(0,0,0,0.55), inset 0 3px 6px rgba(255,255,255,0.28);
+      z-index: 3;
+    }
+    .red-base::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 6px;
+      right: 6px;
+      height: 12px;
+      border-radius: 50%;
+      background: #a50e0e;
+    }
+    .game-hint {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #d2dae2;
+      text-align: center;
+    }
+    .save-btn {
+      position: fixed;
+      bottom: 14px;
+      left: 16px;
+      right: 16px;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #2ecc71, #27ae60);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="tabs">
+    <button class="tab-btn active" id="btn-mood" onclick="switchTab('mood')">Настроение ✅</button>
+    <button class="tab-btn" id="btn-game" onclick="switchTab('game')">Мини-игра 🎮</button>
+  </div>
+
+  <div class="live-timer-bar">
+    <span>⏳ Таймер (<b id="barModeName">Декабрист 🌨️</b>):</span>
+    <span class="timer-val inf" id="liveTimer">♾️ Бесконечно</span>
+  </div>
+
+  <div id="view-mood">
+    <div class="hero">
+      <h2>🎅 Новогодний собеседник</h2>
+      <div style="font-size:13px; color:#d2dae2;">Выбери градус праздника, шуток и болтливости</div>
+      <div class="countdown" id="nyCountdown">⏳ Считаем дни до Нового года...</div>
+    </div>
+
+    <div class="mode-card" id="opt-decembrist" onclick="pick('decembrist')">
+      <div>
+        <div class="m-name">Декабрист 🌨️</div>
+        <div class="m-desc">Уютный зимний вайб • Срок: ♾️ Бесконечно</div>
+        <div class="m-level">💬 Болтливость: ★☆☆ | 😂 Юмор: ★☆☆</div>
+      </div>
+      <div class="m-check">✅</div>
+    </div>
+
+    <div class="mode-card" id="opt-tree" onclick="pick('tree')">
+      <div>
+        <div class="m-name">Ёлка 🎄</div>
+        <div class="m-desc">Праздничный вайб и шутки • База: 30 мин.</div>
+        <div class="m-level">💬 Болтливость: ★★☆ | 😂 Юмор: ★★☆</div>
+      </div>
+      <div class="m-check">✅</div>
+    </div>
+
+    <div class="mode-card" id="opt-newyear" onclick="pick('newyear')">
+      <div>
+        <div class="m-name">Новый год 🎄❄️</div>
+        <div class="m-desc">Максимум тостов и юмора • База: 15 мин.</div>
+        <div class="m-level">💬 Болтливость: ★★★ | 😂 Юмор: ★★★</div>
+      </div>
+      <div class="m-check">✅</div>
+    </div>
+  </div>
+
+  <div id="view-game" style="display:none;">
+    <div class="game-wrap">
+      <div class="bonus-card">
+        <div class="bonus-mins">⏳ Накоплено: +<span id="bonusMins">0</span> мин.</div>
+        <div class="bonus-sub">До следующей минуты: <span id="clicksLeft">5</span> кликов (всего: <span id="snowScore">0</span>)</div>
+      </div>
+
+      <div class="globe-box" id="globeBox" onclick="shakeSnowGlobe()">
+        <div class="glass-sphere" id="sphere">
+          <div class="glass-glare"></div>
+          <div class="tree-scene">
+            <div class="tree-icon">🎄</div>
+            <div class="gifts-row">
+              <span>🎁</span><span>🧸</span><span>🎁</span>
+            </div>
+          </div>
+          <div class="snow-ground"></div>
+        </div>
+        <div class="red-base"></div>
+      </div>
+
+      <div class="game-hint">Каждые <b>5 кликов</b> по шару сразу добавляют <b>+1 минуту</b> к таймеру!<br>Нажми кнопку снизу, чтобы сохранить минуты в боте.</div>
+    </div>
+  </div>
+
+  <button class="save-btn" id="mainBtn" onclick="apply()">🎁 Включить настроение</button>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+                                                                               
